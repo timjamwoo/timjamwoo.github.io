@@ -76,6 +76,45 @@
     });
   }
 
+  /* ---- Contact form: send in place and confirm on the page ----
+     Without JavaScript the form still posts to Formspree and shows its own thank-you page. */
+  var form = document.querySelector(".form");
+
+  if (form && window.fetch && window.FormData) {
+    var status = form.querySelector(".form-status");
+    var button = form.querySelector("button[type=submit]");
+
+    var say = function (message, isError) {
+      if (!status) return;
+      status.textContent = message;
+      status.classList.toggle("is-error", !!isError);
+      status.hidden = false;
+    };
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (button) button.disabled = true;
+      say("Sending…", false);
+
+      fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" }
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Formspree returned " + response.status);
+          form.reset();
+          say("Thanks, your message has been sent. I’ll reply by email.", false);
+        })
+        .catch(function () {
+          say("That didn’t send. Please email tim@timbarrywoods.dev instead.", true);
+        })
+        .then(function () {
+          if (button) button.disabled = false;
+        });
+    });
+  }
+
   /* ---- Reveal on scroll (CSS only animates when motion is allowed) ---- */
   var reveals = document.querySelectorAll(".reveal");
 

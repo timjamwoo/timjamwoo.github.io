@@ -19,3 +19,5 @@ ehthumbs.db
 Thumbs.db
 
 .idea/
+# Local Claude Code preview config
+.claude/
